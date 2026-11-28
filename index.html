@@ -60,6 +60,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(
 .yr{font-weight:700}
 .medals{display:flex;gap:10px;margin:8px 0 14px}
 .medal{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#4a3500;background:radial-gradient(circle at 35% 30%,#ffe58a,var(--gold) 60%,#9c7410);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.medal.b{color:#3d1f00;background:radial-gradient(circle at 35% 30%,#f3c49a,#b87333 60%,#7a4a1f)}
 .medal.s{color:#3b3b3b;background:radial-gradient(circle at 35% 30%,#fff,#c3c3c3 60%,#8a8a8a)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
@@ -124,13 +125,16 @@ const W={
  <p>También desarrollo software y automatizo procesos: sistemas web, control de asistencia con códigos QR, inventarios y más. Viví y trabajé en Brasil, y hablo español, inglés y portugués.</p>
  <div class="chips"><span>Robótica</span><span>Arduino</span><span>Impresión 3D</span><span>Desarrollo web</span><span>Automatización</span><span>Docencia</span></div>`},
  exp:{t:'Experiencia',i:'job',h:`<h2>Experiencia</h2><div class="tl">
- <div><div class="yr">2020 – presente</div><b>Coordinador de taller y tecnología</b><div class="small">Liceo Bicentenario Industrial Ing. Ricardo Fenner Ruedi</div><p>Formo a estudiantes de alta vulnerabilidad en robótica, electrónica, Arduino, programación y diseño 3D. Preparo equipos para WorldSkills, administro redes para más de 1.000 usuarios y desarrollé el sistema de asistencia con QR del liceo.</p></div>
+ <div><div class="yr">2020 – presente</div><b>Coordinador de taller y tecnología</b><div class="small">Liceo Bicentenario Industrial Ing. Ricardo Fenner Ruedi</div><p>Formo a estudiantes de alta vulnerabilidad en robótica, electrónica, Arduino, programación y diseño 3D. Preparo equipos para WorldSkills Chile y WorldSkills Americas (bronce en 2025), y para ferias de innovación y emprendimiento como Go Innova y SaviaLab UACh; administro redes para más de 1.000 usuarios y desarrollé el sistema de asistencia con QR del liceo.</p></div>
  <div><div class="yr">2017 – 2018</div><b>Service Desk trilingüe</b><div class="small">HCL Technologies · São Leopoldo, Brasil</div><p>Soporte a la red de Ford en América con equipos de India y Alemania, en inglés, portugués y español.</p></div>
  <div><div class="yr">2016</div><b>Profesor de educación superior</b><div class="small">Santo Tomás · Viña del Mar</div><p>Docente de SCADA en Ingeniería en Automatización y Control Industrial: PLC, HMI y sistemas de control.</p></div>
  <div><div class="yr">Práctica profesional</div><b>Desarrollo de sistemas</b><div class="small">CET · Complejo Penitenciario de Valparaíso, Gendarmería</div><p>Sistema de control de inventario creado junto a personas privadas de libertad, bajo protocolos de seguridad.</p></div>
  </div>`},
- logros:{t:'Logros',i:'medal',h:`<h2>Logros</h2><p><b>WorldSkills Chile · Robótica Móvil</b></p><div class="medals"><div class="medal">1°</div><div class="medal">1°</div><div class="medal">1°</div><div class="medal s">2°</div></div>
- <p>Tres medallas de oro y una de plata con mis estudiantes, con clasificación a la competencia mundial en cada participación.</p>
+ logros:{t:'Logros',i:'medal',h:`<h2>Logros</h2><p><b>WorldSkills Americas 2025 · Robótica Móvil</b></p><div class="medals"><div class="medal b">3°</div></div>
+ <p>Medalla de bronce en la competencia internacional, frente a equipos de todo el continente.</p>
+ <p><b>WorldSkills Chile · Robótica Móvil</b></p><div class="medals"><div class="medal">1°</div><div class="medal">1°</div><div class="medal">1°</div><div class="medal s">2°</div></div>
+ <p>Tres medallas de oro y una de plata con mis estudiantes, clasificando a la instancia internacional en cada participación.</p>
+ <h3>Innovación y emprendimiento</h3><ul><li>Premios en Go Innova.</li><li>Participación en SaviaLab de la Universidad Austral de Chile.</li><li>Ferias de emprendimiento, muestras tecnológicas y actividades de difusión con estudiantes.</li></ul>
  <h3>Sistemas que hoy funcionan</h3><ul><li>Control de asistencia con códigos QR para estudiantes, buses y accesos.</li><li>Control de inventario para el CET de Valparaíso.</li><li>Tiendas y sitios web en PrestaShop, WordPress y código propio.</li></ul>
  <h3>Formación destacada</h3><ul><li>Ingeniero en Informática, titulado con distinción.</li><li>Desarrollador Full Stack MERN, Coding Dojo (más de 320 horas).</li></ul>`},
  ensenar:{t:'Lo que enseño',i:'chip',h:`<h2>Lo que puedo enseñar</h2><p class="small">Talleres prácticos por proyectos: cada uno termina en algo real que funciona.</p><div class="grid">
@@ -264,7 +268,7 @@ box(.3,.03,.03,M('#111'),0,.03,-.13,ard);box(.3,.03,.03,M('#111'),0,.03,.13,ard)
 const led=cyl(.012,.012,.03,M('#ff6a3d',{emissive:'#ff3b10',emissiveIntensity:1}),.16,.03,.1,ard,8);
 
 // Robot móvil
-const rob=grp(-1.25,1.045,.5,'logros','Robot móvil: 3 oros y 1 plata en WorldSkills');
+const rob=grp(-1.25,1.045,.5,'logros','Robot móvil: oro, plata y bronce en WorldSkills');
 const rb=new THREE.Group();rob.add(rb);
 box(.36,.12,.26,M('#d9532f',{roughness:.45}),0,.11,0,rb);
 box(.3,.1,.2,M('#2f2f2f'),0,.22,0,rb);
@@ -300,17 +304,18 @@ const shade=cyl(.06,.15,.16,M('#d9a521',{roughness:.4}),.1,.6,.08,lamp);shade.ro
 const bulb=new THREE.PointLight('#ffd9a0',.55,3);bulb.position.set(1.08,1.55,-.5);S.add(bulb);
 
 // Tablero con medallas
-const board=grp(-1.25,2.22,-1.22,'logros','Medallas WorldSkills Chile');
+const board=grp(-1.25,2.22,-1.22,'logros','Medallas WorldSkills Chile y Americas');
 box(1.1,.75,.04,M('#b98d5f'),0,0,0,board);
 box(1.16,.81,.03,dark,0,0,-.02,board);
 const gold=M('#e8b420',{metalness:.35,roughness:.3,emissive:'#5a3d00',emissiveIntensity:.35}),silver=M('#d4d4d4',{metalness:.35,roughness:.3,emissive:'#333',emissiveIntensity:.3});
-[gold,gold,gold,silver].forEach((m,i)=>{const x=-.39+i*.26;
-  box(.04,.26,.005,M(['#c0392b','#2f6db5','#c0392b','#2f6db5'][i]),x,.18,.03,board);
+const bronze=M('#b87333',{metalness:.35,roughness:.3,emissive:'#3d1f00',emissiveIntensity:.35});
+[gold,gold,gold,silver,bronze].forEach((m,i)=>{const x=-.42+i*.21;
+  box(.04,.26,.005,M(['#c0392b','#2f6db5','#c0392b','#2f6db5','#d9a521'][i]),x,.18,.03,board);
   const d=cyl(.075,.075,.02,m,x,0,.04,board,32);d.rotation.x=Math.PI/2});
 // cuadro "WorldSkills"
 const lc=document.createElement('canvas');lc.width=512;lc.height=128;const l2=lc.getContext('2d');
 const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;
-const drawL=()=>{l2.fillStyle='#2f2f2f';l2.fillRect(0,0,512,128);l2.fillStyle='#f6efe3';l2.font='700 44px Poppins, sans-serif';l2.fillText('WorldSkills Chile',26,62);l2.font='300 30px Poppins, sans-serif';l2.fillText('Robótica Móvil',26,104);lt.needsUpdate=true};
+const drawL=()=>{l2.fillStyle='#2f2f2f';l2.fillRect(0,0,512,128);l2.fillStyle='#f6efe3';l2.font='700 44px Poppins, sans-serif';l2.fillText('WorldSkills',26,62);l2.font='300 30px Poppins, sans-serif';l2.fillText('Chile · Americas',26,104);lt.needsUpdate=true};
 drawL();document.fonts&&document.fonts.load('700 44px Poppins').then(drawL);
 const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.27),new THREE.MeshBasicMaterial({map:lt}));lab.position.set(-1.25,1.66,-1.2);S.add(lab);
 // repisa con libros/cajas
