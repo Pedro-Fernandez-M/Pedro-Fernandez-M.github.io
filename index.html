@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedro Fernández · Taller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: cálido, de taller, cercano; un profe-ingeniero que construye cosas.
+IDEA: el escritorio-taller de Pedro en 3D; el computador es la puerta a "Pedro OS".
+PICTURE: escena WebGL con CRT, robot móvil, impresora 3D, Arduino, invernadero y medallas.
+COLOUR and TYPE: arena #dfd1bc dominante, carbón #2f2f2f, acento verde-lima de pantalla #b6f07a; Poppins + VT323 en pantalla.
+LAYOUT: escena a pantalla completa, nombre arriba a la izquierda, llamada a entrar abajo; dentro, escritorio con ventanas.
+*/
+:root{--sand:#dfd1bc;--paper:#f6efe3;--coal:#2f2f2f;--ink:#232323;--mute:#6b645a;--lime:#b6f07a;--gold:#d9a521}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;left:max(4vw,16px);top:max(3.5vh,16px);pointer-events:none;transition:opacity .5s}
+.hud h1{margin:0;font-size:clamp(30px,4.4vw,52px);line-height:1.05;font-weight:700;letter-spacing:-.02em;color:var(--coal)}
+.hud p{margin:6px 0 0;font-size:16px;color:var(--mute)}
+.cta{position:fixed;left:50%;bottom:max(4vh,18px);transform:translateX(-50%);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;transition:opacity .5s}
+.btn{white-space:nowrap;font:600 16px Poppins,sans-serif;border:0;border-radius:999px;padding:12px 24px;min-height:44px;background:var(--coal);color:var(--paper);cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.btn:hover{background:#000}.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #6aa83a;outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);background:rgba(246,239,227,.75);padding:6px 12px;border-radius:999px}
+.tip{position:fixed;pointer-events:none;background:var(--coal);color:var(--paper);font-size:13px;padding:5px 10px;border-radius:8px;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+.hidden{opacity:0;pointer-events:none}
+
+/* ---------- Pedro OS ---------- */
+#os{position:fixed;inset:0;z-index:10;background:radial-gradient(120% 90% at 30% 20%,#3d3b37,#262524);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .6s}
+#os.on{opacity:1;pointer-events:auto}
+#os:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
+.wall{position:absolute;right:5vw;bottom:90px;text-align:right;color:rgba(223,209,188,.16);font:700 clamp(40px,8vw,110px)/.95 Poppins,sans-serif;letter-spacing:-.03em;pointer-events:none}
+.icons{position:absolute;left:18px;top:18px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);gap:6px;height:calc(100% - 90px)}
+.ico{width:92px;height:92px;border:0;background:none;color:var(--paper);font:13px/1.2 Poppins,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:10px;cursor:pointer}
+.ico:hover{background:rgba(223,209,188,.12)}
+.ico span.g{width:46px;height:46px;border-radius:12px;background:var(--sand);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.ico svg{width:26px;height:26px;fill:none;stroke:var(--coal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.win{position:absolute;width:min(560px,92vw);max-height:calc(100% - 100px);display:flex;flex-direction:column;background:var(--paper);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.bar{display:flex;align-items:center;gap:10px;background:var(--coal);color:var(--paper);padding:8px 8px 8px 14px;cursor:grab;user-select:none;touch-action:none}
+.bar b{flex:1;font-weight:600;font-size:15px}
+.x{width:36px;height:32px;border:0;border-radius:8px;background:#4a4744;color:var(--paper);font-size:18px;cursor:pointer}
+.x:hover{background:#c0563f}
+.cnt{padding:20px 22px 24px;overflow:auto}
+.cnt h2{margin:0 0 6px;font-size:28px;line-height:1.1}
+.cnt h3{margin:18px 0 4px;font-size:17px}
+.cnt p{margin:0 0 10px}
+.cnt ul{margin:6px 0 0;padding-left:20px}.cnt li{margin:4px 0}
+.small{font-size:14px;color:var(--mute)}
+.me{display:flex;gap:18px;align-items:center;margin-bottom:12px}
+.me img{width:104px;height:104px;border-radius:50%;object-fit:cover;filter:grayscale(1);border:3px solid var(--sand)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{background:var(--sand);border-radius:999px;padding:3px 12px;font-size:14px}
+.tl{border-left:2px solid var(--coal);margin-left:6px;padding-left:18px}
+.tl div{position:relative;margin-bottom:16px}
+.tl div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--coal)}
+.yr{font-weight:700}
+.medals{display:flex;gap:10px;margin:8px 0 14px}
+.medal{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#4a3500;background:radial-gradient(circle at 35% 30%,#ffe58a,var(--gold) 60%,#9c7410);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.medal.s{color:#3b3b3b;background:radial-gradient(circle at 35% 30%,#fff,#c3c3c3 60%,#8a8a8a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.card b{display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:10px;padding:10px 14px;margin:8px 0;flex-wrap:wrap}
+.row a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.mini{font:600 14px Poppins,sans-serif;border:0;border-radius:8px;padding:8px 14px;min-height:40px;background:var(--coal);color:var(--paper);cursor:pointer}
+.task{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--sand);display:flex;align-items:center;gap:8px;padding:0 10px;box-shadow:0 -1px 0 rgba(0,0,0,.2)}
+.start{font:700 15px Poppins,sans-serif;border:0;border-radius:10px;background:var(--coal);color:var(--lime);padding:8px 14px;min-height:40px;cursor:pointer}
+.tabs{flex:1;display:flex;gap:6px;overflow-x:auto}
+.tab{flex:none;font:14px Poppins,sans-serif;border:0;border-radius:8px;background:rgba(0,0,0,.08);padding:8px 12px;min-height:40px;cursor:pointer}
+.tab.act{background:#fff}
+.clock{font:600 15px Poppins,sans-serif;padding:0 6px;white-space:nowrap}
+@media(max-width:700px){
+  .pc{display:none}
+  .icons{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-template-rows:none;height:auto;right:10px;justify-items:center}
+  .win{left:6px!important;right:6px;top:8px!important;width:auto;max-height:calc(100% - 72px)}
+  .bar{cursor:default}.wall{display:none}.start span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.win{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Escritorio-taller en 3D de Pedro Fernández"></canvas>
+
+<div class="hud" id="hud">
+  <h1>Pedro Fernández</h1>
+  <p>Ingeniero en Informática · Robótica, web y 3D · Valdivia</p>
+</div>
+<div class="cta" id="cta">
+  <button class="btn" id="enter">Entrar al computador</button>
+  <span class="hint"><span class="pc">Mueve el mouse para mirar · </span>toca los objetos</span>
+</div>
+<div class="tip" id="tip"></div>
+
+<div id="os" aria-hidden="true">
+  <div class="wall">Pedro<br>OS</div>
+  <div class="icons" id="icons"></div>
+  <div id="wins"></div>
+  <div class="task">
+    <button class="start" id="exit" title="Volver al taller">◂ <span>Taller</span></button>
+    <div class="tabs" id="tabs"></div>
+    <div class="clock" id="clock"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------------- contenido ---------------- */
+const I={
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+ job:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+ medal:'<circle cx="12" cy="15" r="5"/><path d="M8 3l3 7M16 3l-3 7"/>',
+ chip:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+};
+const W={
+ sobre:{t:'Sobre mí',i:'me',h:`<div class="me"><img src="foto.jpg" alt="Foto de Pedro Fernández"><div><h2>Pedro Andrés Fernández Miño</h2><div class="small">Ingeniero en Informática · Técnico en Automatización y Control Industrial · Valdivia, Chile</div></div></div>
+ <p>Hace más de seis años enseño robótica, electrónica, programación y diseño 3D a jóvenes de contextos de alta vulnerabilidad. Creo que aprender un oficio concreto, y comprobar que uno es capaz de construir algo que funciona, cambia la forma en que una persona se ve a sí misma.</p>
+ <p>También desarrollo software y automatizo procesos: sistemas web, control de asistencia con códigos QR, inventarios y más. Viví y trabajé en Brasil, y hablo español, inglés y portugués.</p>
+ <div class="chips"><span>Robótica</span><span>Arduino</span><span>Impresión 3D</span><span>Desarrollo web</span><span>Automatización</span><span>Docencia</span></div>`},
+ exp:{t:'Experiencia',i:'job',h:`<h2>Experiencia</h2><div class="tl">
+ <div><div class="yr">2020 – presente</div><b>Coordinador de taller y tecnología</b><div class="small">Liceo Bicentenario Industrial Ing. Ricardo Fenner Ruedi</div><p>Formo a estudiantes de alta vulnerabilidad en robótica, electrónica, Arduino, programación y diseño 3D. Preparo equipos para WorldSkills, administro redes para más de 1.000 usuarios y desarrollé el sistema de asistencia con QR del liceo.</p></div>
+ <div><div class="yr">2017 – 2018</div><b>Service Desk trilingüe</b><div class="small">HCL Technologies · São Leopoldo, Brasil</div><p>Soporte a la red de Ford en América con equipos de India y Alemania, en inglés, portugués y español.</p></div>
+ <div><div class="yr">2016</div><b>Profesor de educación superior</b><div class="small">Santo Tomás · Viña del Mar</div><p>Docente de SCADA en Ingeniería en Automatización y Control Industrial: PLC, HMI y sistemas de control.</p></div>
+ <div><div class="yr">Práctica profesional</div><b>Desarrollo de sistemas</b><div class="small">CET · Complejo Penitenciario de Valparaíso, Gendarmería</div><p>Sistema de control de inventario creado junto a personas privadas de libertad, bajo protocolos de seguridad.</p></div>
+ </div>`},
+ logros:{t:'Logros',i:'medal',h:`<h2>Logros</h2><p><b>WorldSkills Chile · Robótica Móvil</b></p><div class="medals"><div class="medal">1°</div><div class="medal">1°</div><div class="medal">1°</div><div class="medal s">2°</div></div>
+ <p>Tres medallas de oro y una de plata con mis estudiantes, con clasificación a la competencia mundial en cada participación.</p>
+ <h3>Sistemas que hoy funcionan</h3><ul><li>Control de asistencia con códigos QR para estudiantes, buses y accesos.</li><li>Control de inventario para el CET de Valparaíso.</li><li>Tiendas y sitios web en PrestaShop, WordPress y código propio.</li></ul>
+ <h3>Formación destacada</h3><ul><li>Ingeniero en Informática, titulado con distinción.</li><li>Desarrollador Full Stack MERN, Coding Dojo (más de 320 horas).</li></ul>`},
+ ensenar:{t:'Lo que enseño',i:'chip',h:`<h2>Lo que puedo enseñar</h2><p class="small">Talleres prácticos por proyectos: cada uno termina en algo real que funciona.</p><div class="grid">
+ <div class="card"><b>Programación y web</b>De la lógica básica a publicar tu propio sitio.</div>
+ <div class="card"><b>Electrónica y Arduino</b>Sensores, motores y prototipos.</div>
+ <div class="card"><b>Modelado e impresión 3D</b>De la idea a una pieza en la mano.</div>
+ <div class="card"><b>Invernaderos automatizados</b>Riego, temperatura y humedad con Arduino.</div>
+ <div class="card"><b>Robótica</b>Robots móviles como los de WorldSkills.</div>
+ <div class="card"><b>Herramientas para la vida</b>Correo, trámites, currículum y búsqueda de empleo.</div></div>`},
+ form:{t:'Formación',i:'cap',h:`<h2>Formación</h2><div class="tl">
+ <div><div class="yr">2013 – 2016</div><b>Ingeniería en Informática</b><div class="small">Santo Tomás, Viña del Mar · titulado con distinción (2017)</div></div>
+ <div><div class="yr">2016</div><b>Intercambio en Informática</b><div class="small">Universidad Feevale, Novo Hamburgo, Brasil</div></div>
+ <div><div class="yr">2012 – 2014</div><b>Técnico en Automatización y Control Industrial</b><div class="small">INACAP Valparaíso</div></div>
+ <div><div class="yr">2026</div><b>Consumo problemático de drogas</b><div class="small">SENDA · tratamiento con adolescentes y jóvenes del sistema penal (Ley 20.084), conceptos básicos y neurobiología del consumo</div></div>
+ <div><div class="yr">2024</div><b>Desarrollador Full Stack MERN</b><div class="small">Coding Dojo</div></div>
+ <div><div class="yr">2023</div><b>Bootcamp JavaScript</b><div class="small">Coderhouse</div></div></div>`},
+ contacto:{t:'Contacto',i:'mail',h:`<h2>Conversemos</h2><p>Estoy en Valdivia y feliz de conversar sobre talleres, proyectos o automatización.</p>
+ <div class="row"><a href="mailto:pfernandezinfo@gmail.com">pfernandezinfo@gmail.com</a><button class="mini" data-copy="pfernandezinfo@gmail.com">Copiar</button></div>
+ <div class="row"><a href="tel:+56983912288">+56 9 8391 2288</a><button class="mini" data-copy="+56983912288">Copiar</button></div>`}
+};
+
+/* ---------------- Pedro OS ---------------- */
+const os=document.getElementById('os'),wins=document.getElementById('wins'),tabs=document.getElementById('tabs');
+const open={};let z=20,n=0;
+document.getElementById('icons').innerHTML=Object.entries(W).map(([k,w])=>`<button class="ico" data-w="${k}"><span class="g"><svg viewBox="0 0 24 24">${I[w.i]}</svg></span>${w.t}</button>`).join('');
+function renderTabs(){tabs.innerHTML=Object.keys(open).map(k=>`<button class="tab${open[k].style.zIndex==z?' act':''}" data-w="${k}">${W[k].t}</button>`).join('')}
+function focusW(k){open[k].style.zIndex=++z;renderTabs()}
+function openW(k){
+  if(open[k]){focusW(k);return}
+  const el=document.createElement('section');el.className='win';el.setAttribute('role','dialog');el.setAttribute('aria-label',W[k].t);
+  const off=(n++%5)*28;el.style.left=Math.min(130+off,innerWidth*.25)+'px';el.style.top=(24+off)+'px';
+  el.innerHTML=`<div class="bar"><b>${W[k].t}</b><button class="x" aria-label="Cerrar">×</button></div><div class="cnt">${W[k].h}</div>`;
+  wins.appendChild(el);open[k]=el;focusW(k);
+  el.addEventListener('pointerdown',()=>focusW(k));
+  el.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();el.remove();delete open[k];renderTabs()});
+  const bar=el.querySelector('.bar');
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.x')||innerWidth<=700)return;
+    const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;bar.setPointerCapture(e.pointerId);
+    const mv=ev=>{el.style.left=Math.max(-200,Math.min(innerWidth-120,ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-110,ev.clientY-sy))+'px'};
+    const up=()=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up)};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);
+  });
+}
+os.addEventListener('click',e=>{
+  const b=e.target.closest('[data-w]');if(b)openW(b.dataset.w);
+  const c=e.target.closest('[data-copy]');
+  if(c){navigator.clipboard?.writeText(c.dataset.copy).then(()=>{c.textContent='Copiado';setTimeout(()=>c.textContent='Copiar',1500)}).catch(()=>{c.textContent='Cópialo a mano'})}
+});
+const clock=document.getElementById('clock');
+const tick=()=>{clock.textContent=new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})};tick();setInterval(tick,10000);
+
+const hud=document.getElementById('hud'),cta=document.getElementById('cta'),tip=document.getElementById('tip');
+let mode='scene',pending=null;
+function showOS(first){
+  mode='os';os.classList.add('on');os.setAttribute('aria-hidden','false');
+  hud.classList.add('hidden');cta.classList.add('hidden');tip.style.opacity=0;
+  openW(first||'sobre');
+}
+function hideOS(){os.classList.remove('on');os.setAttribute('aria-hidden','true');hud.classList.remove('hidden');cta.classList.remove('hidden');mode='back'}
+document.getElementById('exit').addEventListener('click',hideOS);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='os')hideOS()});
+
+/* ---------------- escena 3D ---------------- */
+const canvas=document.getElementById('scene');
+let ok=!!window.THREE;
+let R;
+try{R=new THREE.WebGLRenderer({canvas,antialias:true})}catch(e){ok=false}
+if(!ok){hud.classList.add('hidden');cta.classList.add('hidden');showOS();document.getElementById('exit').style.display='none'}
+else{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+const S=new THREE.Scene();S.background=new THREE.Color('#dfd1bc');S.fog=new THREE.Fog('#dfd1bc',9,18);
+const cam=new THREE.PerspectiveCamera(36,1,.05,60);
+S.add(new THREE.HemisphereLight('#fff6e8','#7a6550',.62));
+const sun=new THREE.DirectionalLight('#fff1dc',.9);sun.position.set(3.5,6,4);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:15});sun.shadow.bias=-.0006;S.add(sun);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o));
+function box(w,h,d,m,x,y,z,p=S){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function cyl(rt,rb,h,m,x,y,z,p=S,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const clickables=[];
+function grp(x,y,z,win,label){const g=new THREE.Group();g.position.set(x,y,z);g.userData={win,label};S.add(g);clickables.push(g);return g}
+
+// sala
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M('#cdbb9f'));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(40,14),M('#e7dac4'));wall.position.set(0,7,-1.25);wall.receiveShadow=true;S.add(wall);
+// escritorio
+const wood=M('#b0805a',{roughness:.6}),dark=M('#3a3532');
+box(4.2,.09,1.9,wood,0,1,0);
+[[-1.95,-.8],[1.95,-.8],[-1.95,.8],[1.95,.8]].forEach(([x,z])=>box(.08,1,.08,dark,x,.5,z));
+const mat=box(1.7,.012,.75,M('#2f2f2f'),.05,1.051,.42);
+
+// computador CRT
+const pc=grp(0,1.045,-.32,'sobre','Pedro OS: haz clic para entrar');
+const beige=M('#e9dcc4',{roughness:.55});
+box(1.18,.86,.95,beige,0,.58,0,pc);
+box(.9,.5,.5,beige,0,.6,-.6,pc);
+box(.5,.12,.5,beige,0,.06,0,pc);
+const bez=box(1.06,.76,.03,M('#d6c7ad'),0,.6,.48,pc);
+const sc=document.createElement('canvas');sc.width=512;sc.height=384;const g2=sc.getContext('2d');
+const tex=new THREE.CanvasTexture(sc);tex.encoding=THREE.sRGBEncoding;
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(.9,.66),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+screen.position.set(0,.6,.497);pc.add(screen);
+const glow=new THREE.PointLight('#b6f07a',.35,2.2);glow.position.set(0,1.65,.6);S.add(glow);
+let blink=true;
+function drawScreen(){
+  g2.fillStyle='#10160f';g2.fillRect(0,0,512,384);
+  g2.fillStyle='#b6f07a';g2.font='30px VT323, monospace';
+  ['PEDRO.OS  v2.6','','> Ingeniero en Informatica','> Robotica · Arduino · 3D','> Desarrollo web','> Valdivia, Chile',''].forEach((l,i)=>g2.fillText(l,30,50+i*34));
+  g2.fillStyle=blink?'#b6f07a':'#10160f';g2.fillRect(30,300,452,46);g2.strokeStyle='#b6f07a';g2.lineWidth=2;g2.strokeRect(30,300,452,46);{g2.fillStyle=blink?'#10160f':'#b6f07a';g2.textAlign='center';g2.fillText('[ CLIC PARA ENTRAR ]',256,332);g2.textAlign='left'}
+  for(let y=0;y<384;y+=3){g2.fillStyle='rgba(0,0,0,.18)';g2.fillRect(0,y,512,1)}
+  tex.needsUpdate=true;
+}
+drawScreen();document.fonts&&document.fonts.load('30px VT323').then(drawScreen);
+setInterval(()=>{blink=!blink;drawScreen()},650);
+// teclado
+const kb=grp(0,1.06,.5,'sobre','Teclado');
+box(1.1,.05,.34,beige,0,0,0,kb);
+const keyG=new THREE.BoxGeometry(.07,.03,.07),keyM=M('#f5ecdc');
+const keys=new THREE.InstancedMesh(keyG,keyM,56);let ki=0;const dm=new THREE.Object3D();
+for(let r=0;r<4;r++)for(let c=0;c<14;c++){dm.position.set(-.48+c*.074,.035,-.12+r*.08);dm.updateMatrix();keys.setMatrixAt(ki++,dm.matrix)}
+keys.castShadow=true;kb.add(keys);
+
+// Arduino
+const ard=grp(-.75,1.06,.45,'ensenar','Arduino: electrónica y programación');
+box(.42,.025,.3,M('#1f7f8c',{roughness:.4}),0,0,0,ard);
+box(.12,.05,.08,M('#c9c9c9',{metalness:.6,roughness:.3}),-.15,.035,-.08,ard);
+box(.14,.03,.05,M('#222'),.05,.03,.02,ard);
+box(.3,.03,.03,M('#111'),0,.03,-.13,ard);box(.3,.03,.03,M('#111'),0,.03,.13,ard);
+const led=cyl(.012,.012,.03,M('#ff6a3d',{emissive:'#ff3b10',emissiveIntensity:1}),.16,.03,.1,ard,8);
+
+// Robot móvil
+const rob=grp(-1.25,1.045,.5,'logros','Robot móvil: 3 oros y 1 plata en WorldSkills');
+const rb=new THREE.Group();rob.add(rb);
+box(.36,.12,.26,M('#d9532f',{roughness:.45}),0,.11,0,rb);
+box(.3,.1,.2,M('#2f2f2f'),0,.22,0,rb);
+const wh=[];[[-.12,.15],[.12,.15],[-.12,-.15],[.12,-.15]].forEach(([x,z])=>{const w=cyl(.07,.07,.05,M('#222'),x,.07,z,rb);w.rotation.x=Math.PI/2;wh.push(w)});
+[-.05,.05].forEach(z=>{const e=cyl(.03,.03,.05,M('#c9c9c9',{metalness:.7,roughness:.3}),.2,.22,z,rb,16);e.rotation.z=Math.PI/2});
+
+// Impresora 3D
+const pr=grp(1.45,1.045,-.38,'ensenar','Impresora 3D: modelado e impresión');
+const frameM=M('#2f2f2f',{roughness:.5});
+[[-.3,-.25],[.3,-.25],[-.3,.25],[.3,.25]].forEach(([x,z])=>box(.04,.75,.04,frameM,x,.375,z,pr));
+box(.64,.04,.04,frameM,0,.75,-.25,pr);box(.64,.04,.04,frameM,0,.75,.25,pr);box(.04,.04,.54,frameM,-.3,.75,0,pr);box(.04,.04,.54,frameM,.3,.75,0,pr);
+box(.6,.06,.54,frameM,0,.03,0,pr);
+box(.46,.02,.42,M('#c9c9c9',{metalness:.5,roughness:.35}),0,.1,0,pr);
+const gantry=box(.58,.03,.04,M('#8f8f8f',{metalness:.6}),0,.45,0,pr);
+const head=box(.08,.09,.08,M('#d9a521'),0,.41,0,pr);
+const part=cyl(.07,.09,.2,M('#7ec26a',{roughness:.5}),0,.11,0,pr,6);part.geometry.translate(0,.1,0);part.position.y=.11;
+const spool=cyl(.13,.13,.07,M('#7ec26a'),0,.88,-.05,pr,32);spool.rotation.x=Math.PI/2;
+
+// Invernadero automatizado
+const gh=grp(-1.75,1.045,-.6,'ensenar','Invernadero automatizado con Arduino');
+box(.5,.06,.4,M('#6b4a32'),0,.03,0,gh);
+const glass=new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.4),new THREE.MeshPhysicalMaterial({color:'#e8f6ff',transparent:true,opacity:.22,roughness:.05,metalness:0}));
+glass.position.y=.27;gh.add(glass);
+const leaf=M('#5f9e45');
+[[-.12,0],[.02,.06],[.13,-.05]].forEach(([x,z],i)=>{cyl(.01,.01,.14,M('#3f6b2e'),x,.13,z,gh,6);const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.07+i*.01,0),leaf);s.position.set(x,.24+i*.02,z);s.castShadow=true;gh.add(s)});
+const gled=cyl(.015,.015,.02,M('#7dff6a',{emissive:'#4dff30',emissiveIntensity:1}),.2,.49,.15,gh,8);
+
+// Lámpara
+const lamp=grp(.95,1.045,-.62,'contacto','Lámpara · Contacto');
+cyl(.12,.14,.04,dark,0,.02,0,lamp);
+const arm=box(.03,.6,.03,dark,0,.3,0,lamp);
+const shade=cyl(.06,.15,.16,M('#d9a521',{roughness:.4}),.1,.6,.08,lamp);shade.rotation.z=-.6;shade.rotation.x=.4;
+const bulb=new THREE.PointLight('#ffd9a0',.55,3);bulb.position.set(1.08,1.55,-.5);S.add(bulb);
+
+// Tablero con medallas
+const board=grp(-1.25,2.22,-1.22,'logros','Medallas WorldSkills Chile');
+box(1.1,.75,.04,M('#b98d5f'),0,0,0,board);
+box(1.16,.81,.03,dark,0,0,-.02,board);
+const gold=M('#e8b420',{metalness:.35,roughness:.3,emissive:'#5a3d00',emissiveIntensity:.35}),silver=M('#d4d4d4',{metalness:.35,roughness:.3,emissive:'#333',emissiveIntensity:.3});
+[gold,gold,gold,silver].forEach((m,i)=>{const x=-.39+i*.26;
+  box(.04,.26,.005,M(['#c0392b','#2f6db5','#c0392b','#2f6db5'][i]),x,.18,.03,board);
+  const d=cyl(.075,.075,.02,m,x,0,.04,board,32);d.rotation.x=Math.PI/2});
+// cuadro "WorldSkills"
+const lc=document.createElement('canvas');lc.width=512;lc.height=128;const l2=lc.getContext('2d');
+const lt=new THREE.CanvasTexture(lc);lt.encoding=THREE.sRGBEncoding;
+const drawL=()=>{l2.fillStyle='#2f2f2f';l2.fillRect(0,0,512,128);l2.fillStyle='#f6efe3';l2.font='700 44px Poppins, sans-serif';l2.fillText('WorldSkills Chile',26,62);l2.font='300 30px Poppins, sans-serif';l2.fillText('Robótica Móvil',26,104);lt.needsUpdate=true};
+drawL();document.fonts&&document.fonts.load('700 44px Poppins').then(drawL);
+const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.27),new THREE.MeshBasicMaterial({map:lt}));lab.position.set(-1.25,1.66,-1.2);S.add(lab);
+// repisa con libros/cajas
+box(1.2,.04,.25,wood,1.2,2.2,-1.12);
+['#2f6db5','#d9532f','#2f2f2f','#7ec26a','#d9a521'].forEach((c,i)=>box(.08,.28+(i%2)*.06,.2,M(c),.75+i*.1,2.36+(i%2)*.03,-1.12));
+const cube=box(.18,.18,.18,M('#7ec26a'),1.55,2.31,-1.12);cube.rotation.y=.5;
+
+/* ---- cámara e interacción ---- */
+const home={p:new THREE.Vector3(0,2.45,5.6),t:new THREE.Vector3(0,1.35,0)};
+const into={p:new THREE.Vector3(0,1.65,.72),t:new THREE.Vector3(0,1.645,-.2)};
+const cp=home.p.clone(),ct=home.t.clone();
+let anim=null;const mouse=new THREE.Vector2(),ndc=new THREE.Vector2(-9,-9);
+function fly(to,done){anim={fp:cp.clone(),ft:ct.clone(),to,t0:performance.now(),d:reduce?1:1300,done}}
+const ray=new THREE.Raycaster();
+function pick(){ray.setFromCamera(ndc,cam);const h=ray.intersectObjects(clickables,true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.win)o=o.parent;return o}
+function enter(win){if(mode!=='scene')return;mode='flying';tip.style.opacity=0;cta.classList.add('hidden');hud.classList.add('hidden');fly(into,()=>showOS(win))}
+document.getElementById('enter').addEventListener('click',()=>enter('sobre'));
+let hover=null;
+canvas.addEventListener('pointermove',e=>{
+  mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ndc.copy(mouse);
+  if(mode!=='scene')return;
+  hover=pick();canvas.style.cursor=hover?'pointer':'default';
+  if(hover){tip.textContent=hover.userData.label;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16)+'px';tip.style.opacity=1}else tip.style.opacity=0;
+});
+canvas.addEventListener('click',e=>{ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const o=pick();if(o)enter(o.userData.win)});
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?52:36;cam.updateProjectionMatrix();
+  home.p.set(0,w/h<1?2.9:2.45,w/h<1?7.4:5.6)}
+addEventListener('resize',size);size();cp.copy(home.p);
+const clk=new THREE.Clock();let t=0;
+R.setAnimationLoop(()=>{
+  const dt=Math.min(clk.getDelta(),.05);if(!reduce)t+=dt;
+  if(mode==='back'){mode='flying';fly(home,()=>{mode='scene'})}
+  if(anim){const k=Math.min(1,(performance.now()-anim.t0)/anim.d),e=ease(k);
+    cp.lerpVectors(anim.fp,anim.to.p,e);ct.lerpVectors(anim.ft,anim.to.t,e);
+    if(k>=1){const d=anim.done;anim=null;d&&d()}}
+  else if(mode==='scene'){cp.lerp(new THREE.Vector3(home.p.x+mouse.x*.6,home.p.y+mouse.y*.25,home.p.z),.05);ct.lerp(home.t,.1)}
+  cam.position.copy(cp);cam.lookAt(ct);
+  // vida en la escena
+  rb.position.x=Math.sin(t*.7)*.12;rb.rotation.y=Math.sin(t*.35)*.35;wh.forEach(w=>w.rotation.y=t*4);
+  head.position.x=Math.sin(t*3)*.08;head.position.z=Math.cos(t*2.3)*.06;gantry.position.z=head.position.z;
+  part.scale.y=.05+((t*.12)%1)*.95;head.position.y=.13+part.scale.y*.2+.04;gantry.position.y=head.position.y+.04;
+  spool.rotation.y=t*.8;
+  led.material.emissiveIntensity=(Math.sin(t*6)>0)?1.4:.1;gled.material.emissiveIntensity=.6+Math.sin(t*2)*.5;
+  cube.rotation.y=.5+t*.3;
+  R.render(S,cam);
+});
+}
+}
+</script>
+</body>
+</html>
