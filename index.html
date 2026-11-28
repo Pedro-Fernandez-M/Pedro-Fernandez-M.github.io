@@ -55,8 +55,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips span{background:var(--sand);border-radius:999px;padding:3px 12px;font-size:14px}
 .tl{border-left:2px solid var(--coal);margin-left:6px;padding-left:18px}
-.tl div{position:relative;margin-bottom:16px}
-.tl div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--coal)}
+.tl>div{position:relative;margin-bottom:16px}
+.tl>div:before{content:"";position:absolute;left:-25px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--coal)}
 .yr{font-weight:700}
 .medals{display:flex;gap:10px;margin:8px 0 14px}
 .medal{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#4a3500;background:radial-gradient(circle at 35% 30%,#ffe58a,var(--gold) 60%,#9c7410);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
@@ -80,7 +80,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(
   .win{left:6px!important;right:6px;top:8px!important;width:auto;max-height:calc(100% - 72px)}
   .bar{cursor:default}.wall{display:none}.start span{display:none}
 }
-@media(prefers-reduced-motion:reduce){.win{animation:none}}
+/* ---------- teléfono ---------- */
+.rot{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:var(--sand)}
+.rot h2{margin:8px 0 0;font-size:30px;line-height:1.1;color:var(--coal)}
+.rot p{margin:0;max-width:30ch;color:var(--mute)}
+.ph{width:64px;height:112px;border:5px solid var(--coal);border-radius:14px;position:relative;animation:turn 2.4s ease-in-out infinite}
+.ph:after{content:"";position:absolute;left:50%;bottom:6px;width:14px;height:4px;margin-left:-7px;border-radius:4px;background:var(--coal)}
+@keyframes turn{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.lnk{font:600 16px Poppins,sans-serif;background:none;border:0;color:var(--coal);text-decoration:underline;min-height:44px;padding:0 12px;cursor:pointer}
+@media(orientation:portrait) and (max-width:700px){body:not(.vert) .rot{display:flex}}
+@media(max-height:500px){
+  .hud{top:10px;left:16px}.hud h1{font-size:24px}.hud p{font-size:13px;margin-top:0}
+  .cta{bottom:10px}.btn{padding:8px 18px;min-height:40px;font-size:14px}.hint{display:none}
+  .task{height:46px}.start,.tab{min-height:36px;padding:6px 10px}
+  .icons{top:8px;left:8px;grid-template-rows:repeat(auto-fill,78px);height:calc(100% - 56px)}
+  .ico{height:76px;width:84px;font-size:12px;padding:4px}.ico span.g{width:40px;height:40px}
+  .win{top:6px!important;left:auto!important;right:8px;width:min(560px,calc(100vw - 110px));max-height:calc(100% - 58px)}.cnt{padding:14px 18px 18px}.cnt h2{font-size:22px}
+  .wall{display:none}
+}
+@media(prefers-reduced-motion:reduce){.win,.ph{animation:none}}
 </style>
 </head>
 <body>
@@ -95,6 +113,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(
   <span class="hint"><span class="pc">Mueve el mouse para mirar · </span>toca los objetos</span>
 </div>
 <div class="tip" id="tip"></div>
+<div class="rot" id="rot">
+  <div class="ph" aria-hidden="true"></div>
+  <h2>Gira tu teléfono</h2>
+  <p>El taller 3D está hecho para verse en horizontal.</p>
+  <button class="btn" id="land">Ver en horizontal</button>
+  <button class="lnk" id="vert">Prefiero verlo en vertical</button>
+</div>
 
 <div id="os" aria-hidden="true">
   <div class="wall">Pedro<br>OS</div>
@@ -197,6 +222,15 @@ function showOS(first){
 function hideOS(){os.classList.remove('on');os.setAttribute('aria-hidden','true');hud.classList.remove('hidden');cta.classList.remove('hidden');mode='back'}
 document.getElementById('exit').addEventListener('click',hideOS);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='os')hideOS()});
+
+/* ---------------- teléfono ---------------- */
+const land=document.getElementById('land'),de=document.documentElement;
+const canFS=!!(de.requestFullscreen||de.webkitRequestFullscreen)&&!!(screen.orientation&&screen.orientation.lock);
+if(!canFS)land.style.display='none';
+land.addEventListener('click',async()=>{
+  try{await (de.requestFullscreen?de.requestFullscreen():de.webkitRequestFullscreen());await screen.orientation.lock('landscape')}catch(e){}
+});
+document.getElementById('vert').addEventListener('click',()=>{document.body.classList.add('vert');if(mode==='scene'){hud.classList.add('hidden');cta.classList.add('hidden');showOS('sobre')}});
 
 /* ---------------- escena 3D ---------------- */
 const canvas=document.getElementById('scene');
@@ -343,7 +377,7 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('click',e=>{ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const o=pick();if(o)enter(o.userData.win)});
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?52:36;cam.updateProjectionMatrix();
-  home.p.set(0,w/h<1?2.9:2.45,w/h<1?7.4:5.6)}
+  home.p.set(0,w/h<1?2.9:2.45,w/h<1?7.4:(h<500?5.1:5.6));home.t.set(0,h<500?1.42:1.35,0)}
 addEventListener('resize',size);size();cp.copy(home.p);
 const clk=new THREE.Clock();let t=0;
 R.setAnimationLoop(()=>{
