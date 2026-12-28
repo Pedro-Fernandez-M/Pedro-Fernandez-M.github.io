@@ -65,6 +65,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sand);color:var(
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
 .card b{display:block}
+.proj{background:#fff;border-radius:10px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.proj>b{display:block;font-size:17px}
+.tag{display:inline-block;background:var(--sand);border-radius:999px;padding:1px 10px;font-size:13px;margin:4px 0 6px}
+.proj p{margin:4px 0 6px}.proj ul{margin:4px 0 6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:10px;padding:10px 14px;margin:8px 0;flex-wrap:wrap}
 .row a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 .mini{font:600 14px Poppins,sans-serif;border:0;border-radius:8px;padding:8px 14px;min-height:40px;background:var(--coal);color:var(--paper);cursor:pointer}
@@ -142,12 +146,13 @@ const I={
  medal:'<circle cx="12" cy="15" r="5"/><path d="M8 3l3 7M16 3l-3 7"/>',
  chip:'<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
  cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',
+ code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
 };
 const W={
  sobre:{t:'Sobre mí',i:'me',h:`<div class="me"><img src="foto.jpg" alt="Foto de Pedro Fernández"><div><h2>Pedro Andrés Fernández Miño</h2><div class="small">Ingeniero en Informática · Técnico en Automatización y Control Industrial · Valdivia, Chile</div></div></div>
  <p>Hace más de seis años enseño robótica, electrónica, programación y diseño 3D a jóvenes de contextos de alta vulnerabilidad. Creo que aprender un oficio concreto, y comprobar que uno es capaz de construir algo que funciona, cambia la forma en que una persona se ve a sí misma.</p>
- <p>También desarrollo software y automatizo procesos: sistemas web, control de asistencia con códigos QR, inventarios y más. Viví y trabajé en Brasil, y hablo español, inglés y portugués.</p>
+ <p>También desarrollo software y automatizo procesos: creé FIS, el sistema de gestión del liceo, y productos como Comunidad Simple y Cuatro Huellas. Viví y trabajé en Brasil, y hablo español, inglés y portugués.</p>
  <div class="chips"><span>Robótica</span><span>Arduino</span><span>Impresión 3D</span><span>Desarrollo web</span><span>Automatización</span><span>Docencia</span></div>`},
  exp:{t:'Experiencia',i:'job',h:`<h2>Experiencia</h2><div class="tl">
  <div><div class="yr">2020 – presente</div><b>Coordinador de taller y tecnología</b><div class="small">Liceo Bicentenario Industrial Ing. Ricardo Fenner Ruedi</div><p>Formo a estudiantes de alta vulnerabilidad en robótica, electrónica, Arduino, programación y diseño 3D. Preparo equipos para WorldSkills Chile y WorldSkills Americas (bronce en 2025), y para ferias de innovación y emprendimiento como Go Innova y SaviaLab UACh; administro redes para más de 1.000 usuarios y desarrollé el sistema de asistencia con QR del liceo.</p></div>
@@ -162,6 +167,21 @@ const W={
  <h3>Innovación y emprendimiento</h3><ul><li>Premios en Go Innova.</li><li>Participación en SaviaLab de la Universidad Austral de Chile.</li><li>Ferias de emprendimiento, muestras tecnológicas y actividades de difusión con estudiantes.</li></ul>
  <h3>Sistemas que hoy funcionan</h3><ul><li>Control de asistencia con códigos QR para estudiantes, buses y accesos.</li><li>Control de inventario para el CET de Valparaíso.</li><li>Tiendas y sitios web en PrestaShop, WordPress y código propio.</li></ul>
  <h3>Formación destacada</h3><ul><li>Ingeniero en Informática, titulado con distinción.</li><li>Desarrollador Full Stack MERN, Coding Dojo (más de 320 horas).</li></ul>`},
+ proyectos:{t:'Proyectos',i:'code',h:`<h2>Proyectos de software</h2><p class="small">Sistemas reales que diseñé y desarrollé, hoy en uso.</p>
+ <div class="proj"><b>FIS · Fenner Integrated System</b><span class="tag">Sistema interno · Liceo Industrial Fenner</span>
+ <p>Sistema web que reúne en un solo lugar el día a día del liceo: cada estudiante se registra una vez y su información se comparte entre todas las áreas.</p>
+ <ul><li><b>Estudiantes:</b> libro de matrícula, fichas, certificados y programa PIE con informes en formato oficial.</li>
+ <li><b>Día a día:</b> asistencia y llamados a apoderados, atrasos, portería, enfermería, internado y comedor con huellero.</li>
+ <li><b>Servicios:</b> camionetas, visitas de difusión y requerimientos de materiales con aprobación por etapas.</li>
+ <li><b>Gestión:</b> dashboard en vivo, dashboard 3D, mapa en vivo, alerta temprana de estudiantes en riesgo y más de 30 informes en PDF y Excel.</li>
+ <li><b>Automático:</b> sincroniza el comedor varias veces al día, envía informes semanales a profesores e inspectoría, y un informe y respaldo mensual.</li></ul>
+ <p class="small">100 % web, sin instalación, con permisos por usuario. Por privacidad no se muestran datos del sistema.</p></div>
+ <div class="proj"><b>Comunidad Simple</b><span class="tag">SaaS · web y app instalable</span>
+ <p>App para administrar parcelaciones, condominios y edificios: cuotas automáticas, gastos con boleta, botón de pánico con ubicación, certificados con QR verificable, votaciones con actas en PDF y reservas.</p>
+ <div class="row"><a href="https://www.comunidadsimple.cl/">comunidadsimple.cl</a></div></div>
+ <div class="proj"><b>Cuatro Huellas</b><span class="tag">Sitio web con reservas</span>
+ <p>Sitio para una peluquería canina de Valdivia: reservas en línea con confirmación inmediata, precios por tamaño, reglas de agenda y panel de administración.</p>
+ <div class="row"><a href="https://cuatrohuellas.cl/">cuatrohuellas.cl</a></div></div>`},
  ensenar:{t:'Lo que enseño',i:'chip',h:`<h2>Lo que puedo enseñar</h2><p class="small">Talleres prácticos por proyectos: cada uno termina en algo real que funciona.</p><div class="grid">
  <div class="card"><b>Programación y web</b>De la lógica básica a publicar tu propio sitio.</div>
  <div class="card"><b>Electrónica y Arduino</b>Sensores, motores y prototipos.</div>
@@ -286,7 +306,7 @@ function drawScreen(){
 drawScreen();document.fonts&&document.fonts.load('30px VT323').then(drawScreen);
 setInterval(()=>{blink=!blink;drawScreen()},650);
 // teclado
-const kb=grp(0,1.06,.5,'sobre','Teclado');
+const kb=grp(0,1.06,.5,'proyectos','Teclado: mis proyectos de software');
 box(1.1,.05,.34,beige,0,0,0,kb);
 const keyG=new THREE.BoxGeometry(.07,.03,.07),keyM=M('#f5ecdc');
 const keys=new THREE.InstancedMesh(keyG,keyM,56);let ki=0;const dm=new THREE.Object3D();
